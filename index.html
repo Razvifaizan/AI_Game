@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe AI</title>
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#1e1e2f;
+    font-family:Arial;
+}
+.game{
+    background:#fff;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 10px 25px rgba(0,0,0,.3);
+    text-align:center;
+}
+.board{
+    display:grid;
+    grid-template-columns:repeat(3,100px);
+    gap:10px;
+    margin:20px 0;
+}
+.cell{
+    width:100px;
+    height:100px;
+    font-size:60px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#f2f2f2;
+    cursor:pointer;
+    border-radius:8px;
+}
+.cell:hover{background:#ddd}
+.info{margin-top:10px;font-weight:bold}
+button{
+    padding:8px 20px;
+    border:none;
+    background:#4CAF50;
+    color:#fff;
+    border-radius:6px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+    <h2>Tic Tac Toe 🤖</h2>
+    <div class="board" id="board"></div>
+    <div class="info" id="info">Your Turn ❌</div>
+    <button onclick="restart()">Restart</button>
+</div>
+
+<script>
+let board = Array(9).fill(null)
+const human = "X"
+const ai = "O"
+const win = [
+ [0,1,2],[3,4,5],[6,7,8],
+ [0,3,6],[1,4,7],[2,5,8],
+ [0,4,8],[2,4,6]
+]
+
+const boardDiv = document.getElementById("board")
+const info = document.getElementById("info")
+
+function draw(){
+    boardDiv.innerHTML=""
+    board.forEach((v,i)=>{
+        const d=document.createElement("div")
+        d.className="cell"
+        d.innerText=v||""
+        d.onclick=()=>move(i)
+        boardDiv.appendChild(d)
+    })
+}
+draw()
+
+function move(i){
+    if(board[i]||checkWinner()) return
+    board[i]=human
+    if(checkWinner()) return end()
+    board[minimax(board,true).index]=ai
+    end()
+    draw()
+}
+
+function end(){
+    let w=checkWinner()
+    info.innerText=w? w==="tie"?"Tie 😐":`${w} Wins 🎉`:"Your Turn ❌"
+}
+
+function checkWinner(){
+    for(let c of win){
+        let [a,b,c1]=c
+        if(board[a]&&board[a]==board[b]&&board[a]==board[c1]) return board[a]
+    }
+    return board.includes(null)?null:"tie"
+}
+
+function minimax(b,isAI){
+    let w=checkWinner()
+    if(w===ai) return {score:1}
+    if(w===human) return {score:-1}
+    if(w==="tie") return {score:0}
+
+    let best={score:isAI?-999:999}
+    b.forEach((v,i)=>{
+        if(!v){
+            b[i]=isAI?ai:human
+            let r=minimax(b,!isAI)
+            b[i]=null
+            if(isAI&&r.score>best.score||!isAI&&r.score<best.score)
+                best={score:r.score,index:i}
+        }
+    })
+    return best
+}
+
+function restart(){
+    board.fill(null)
+    info.innerText="Your Turn ❌"
+    draw()
+}
+</script>
+
+</body>
+</html>
